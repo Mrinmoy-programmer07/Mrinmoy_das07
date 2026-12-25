@@ -19,6 +19,25 @@ function whereAmI() {
 addEventListener("scroll", whereAmI, { passive: true }); whereAmI();
 document.body.addEventListener("touchstart", () => {}, { passive: true });          // iPhones only show the answer to a touch (:active) when somebody listens
 
+/* ---------- the real days of my GitHub ---------- */
+let onDays = () => {};
+// every year gets its number of contributions, and a new year gets its place as soon as it has its first one
+function tellYears() {
+  const sums = {}; for (const [date, [, count]] of Object.entries(window.DAYS || {})) sums[date.slice(0, 4)] = (sums[date.slice(0, 4)] || 0) + count;
+  for (const y of Object.keys(sums)) { const last = $$(".year").pop(); if (y > last.dataset.year) { const article = document.createElement("article"); article.className = "year"; article.dataset.year = y; article.innerHTML = `<h3>${+y}</h3><div class="graph"></div><div class="days"></div>`; last.after(article); } }
+  for (const article of $$(".year")) { const h = $("h3", article), n = sums[article.dataset.year] || 0, small = $("small", h) || document.createElement("small"); small.textContent = `${n.toLocaleString("en")} contribution${n === 1 ? "" : "s"}`; h.append(" ", small); }
+}
+tellYears();
+// the saved days in data/days.js are there at once. The live site asks GitHub (api/days.mjs), now, every five minutes, and when somebody comes back to the page
+let askedAt = 0;
+async function askDays() {
+  if (document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now();
+  try { const { days } = await (await fetch(new URL("api/days", $("link[rel=canonical]").href))).json(); if (!days || JSON.stringify(days) === JSON.stringify(window.DAYS)) return;
+    const here = $$("section").filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop(), top = here.getBoundingClientRect().top; window.DAYS = days; tellYears(); onDays(); const by = here.getBoundingClientRect().top - top; if (Math.abs(by) > .5) scrollBy({ top: by, behavior: "instant" });          // a new year makes the page longer, but what somebody reads stays where it is
+  } catch {}          // no answer: the days from before stay
+}
+askDays(); setInterval(askDays, 3e5); document.addEventListener("visibilitychange", askDays);
+
 /* ---------- contact form ---------- */
 const form = $(".write"), answer = $(".answer"); let onSent = () => {}; form.noValidate = true;          // without scripts the browser checks the fields itself
 form.addEventListener("submit", async e => {
@@ -42,14 +61,13 @@ if (!window.Wall.gl) return;
 /* ====================================================================================================================
    The wall
    ==================================================================================================================== */
-const { gl, canvas, view, texture, Anchor, Form, Pool, Portrait, Opening, DAYS_COLOR, random } = window.Wall, N = window.NAME; if (!Opening) root.classList.remove("speaks");
+const { gl, canvas, view, texture, Anchor, Form, Pool, Portrait, Opening, DAYS_COLOR, REAL_COLOR, random } = window.Wall, N = window.NAME; if (!Opening) root.classList.remove("speaks");
 const SPLIT = .668, SHAPE = N.h / N.w, PATH = N.path.flat(), WRITTEN = N.end, LIFT = [2, 5, 8, 12, 18];          // SPLIT: where the first word ends. LIFT: how far a day stands out
 let W = 1, H = 1, M = 0, S = 1, P = 36, narrow = false, quality = 1, sticky = [], held = false, hero, last, pools = {}, lamps = [], tilting = [], what = [], shots = [], tiles = [], years = [], marks = [], parts = [];
 let fine = 0, now = 0, scroll = 0, clock = -.35, hurry = 1, shown = 0, key = calm ? 1 : .75, wake = 0, want = 1, edge, flow, mouse = null, lean = [0, 0], leanTo = [0, 0], waves = [], sent = 0;
 const wideRows = () => W / hero.h >= .95;
 
 /* ---------- walls made of days ---------- */
-const EMPTY = window.Wall.rgb("#3a322b");          // a day without public work
 const flat = () => ({ z: LIFT[0] * S - 15 * S, c: DAYS_COLOR[0] });
 const dayCell = (x, y, level, size, more = {}) => { const s = size / 36, top = LIFT[level] * s, d = 30 * s; return { x, y, z: top - d / 2, w: size * .845, h: size * .845, d, c: DAYS_COLOR[level], round: size * .095, seat: 1, level, ...more }; };
 
@@ -104,11 +122,13 @@ function layout() {
   years = $$(".year").map(article => {
     const box = $(".graph", article), y = +article.dataset.year, r = box.getBoundingClientRect(), across = parseFloat(getComputedStyle(box).aspectRatio), half = across < 30, p = r.width / across, head = p * 1.15 < 20 ? 22 : p * 1.15, list = window.Wall.year(y, Date.now()), stories = $$("details", article);
     const put = d => { const low = half && d.week >= 27; return [(d.week - (low ? 27 : 0) + .5) * p, head + (d.day + .5 + (low ? 7 : 0)) * p + (low ? 24 : 0)]; };
-    box.style.height = half ? head * 1 + 14 * p + 24 + "px" : ""; $$("span", box).forEach(s => s.remove()); let month = -1;
+    box.style.height = half ? head + (list.at(-1).week < 27 ? 7 * p : 14 * p + 24) + "px" : ""; $$("span", box).forEach(s => s.remove()); let month = -1;
     for (const d of list) { const m = +d.date.slice(5, 7) - 1; if (m !== month && (d.day === 0 || month < 0)) { month = m; const s = document.createElement("span"), [x, yy] = put({ ...d, day: 0 }); s.textContent = new Date(d.date).toLocaleDateString("en", { month: "short", timeZone: "UTC" }); s.ariaHidden = "true"; s.style.left = x - p * .42 + "px"; s.style.top = yy - p * .5 - 20 + "px"; if (d.week < 52) box.append(s); } }
-    const cells = list.map(d => { const [x, yy] = put(d), story = stories.findIndex(s => s.dataset.day === d.date), k = dayCell(x, yy, story < 0 ? d.level && Math.min(d.level + 1, 3) : 4, p, { o: (d.week % (half ? 27 : 99)) / (half ? 27 : 53), story, date: d.date }); if (story >= 0) { k.d = p * 1.4; k.z = p * .2; k.w = k.h = p * .96; k.seat = .3; } else if (!d.level) k.c = EMPTY; return k; });
-    const f = new Form({ anchors: [new Anchor(box, { x: 0, y: 0 })], cells, asleep: () => ({ z: 1.5 - p * .42, d: p * .84, c: EMPTY, w: p * .845, h: p * .845 }), awake: (cell, t) => calm || t > one.since + cell.o * .85, bounce: true, bump: p * .5, reach: p * 1.7 });
-    const one = { box, form: f, pool: new Pool([f]), since: Infinity, stories, p, cells }; pools["year" + y] = one.pool; raise(one); return one;
+    const brick = d => { const [x, yy] = put(d), story = stories.findIndex(s => s.dataset.day === d.date), k = dayCell(x, yy, story < 0 ? d.level : 4, p, { o: (d.week % (half ? 27 : 99)) / (half ? 27 : 53), story, date: d.date, count: d.count }); if (story >= 0) { k.d = p * 1.4; k.z = p * .2; k.w = k.h = p * .96; k.seat = .3; } else k.c = REAL_COLOR[d.level]; return k; }, cells = list.map(brick);
+    const f = new Form({ anchors: [new Anchor(box, { x: 0, y: 0 })], cells, asleep: () => ({ z: 1.5 - p * .42, d: p * .84, c: REAL_COLOR[0], w: p * .845, h: p * .845 }), awake: (cell, t) => calm || t > one.since + cell.o * .85, bounce: true, bump: p * .5, reach: p * 1.7 });
+    const one = { box, form: f, pool: new Pool([f]), since: Infinity, stories, p, cells,
+      // other numbers for the same days: only the bricks that are different move. false: there is a day more now
+      renew() { const now = window.Wall.year(y, Date.now()); if (now.length !== cells.length) return false; now.forEach((d, i) => { cells[i] = brick(d); }); f.seat(one.pool.n); return true; } }; pools["year" + y] = one.pool; raise(one); return one;
   });
 
   // my projects: the bricks turn around and show the next picture
@@ -257,8 +277,8 @@ async function loadPictures(turnIsOver) {
 // the window has another size, or the phone was turned. The wall is always as high as the window without the bars of the browser, so nothing changes when they slide away.
 // What was in the middle of the window stays there, as far as the browser has not already taken care of it
 function changed() {
-  const mid = scroll + H / 2, was = parts.filter(p => p.top <= mid && p.top + p.h > mid).pop(), once = () => [...years, ...shots, pools.skills.forms[0], pools.social.forms[0], last.form], since = once().map(o => o.since);
-  layout(); once().forEach((o, i) => { o.since = since[i]; }); if (!was) return; const r = was.e.getBoundingClientRect(); if (r.top > H / 2 || r.bottom < H / 2) scrollBy({ top: r.top + (mid - was.top) / was.h * r.height - H / 2, behavior: "instant" });
+  const mid = scroll + H / 2, was = parts.filter(p => p.top <= mid && p.top + p.h > mid).pop(), once = () => [...shots, pools.skills.forms[0], pools.social.forms[0], last.form, ...years], since = once().map(o => o.since);
+  layout(); once().forEach((o, i) => { o.since = since[i] ?? Infinity; }); if (!was) return; const r = was.e.getBoundingClientRect(); if (r.top > H / 2 || r.bottom < H / 2) scrollBy({ top: r.top + (mid - was.top) / was.h * r.height - H / 2, behavior: "instant" });
 }
 addEventListener("scroll", () => { quiet = 0; }, { passive: true }); addEventListener("keydown", () => Opening?.skip());
 addEventListener("pointermove", e => { quiet = 0; if (calm) return; mouse = { x: e.clientX, y: e.clientY }; if (e.pointerType === "mouse") leanTo = [e.clientX / W * 2 - 1, e.clientY / H * 2 - 1]; }, { passive: true });
@@ -266,11 +286,20 @@ const away = () => { leanTo = [0, 0]; mouse = null; quiet = 0; }; root.addEventL
 addEventListener("pointerdown", e => { quiet = 0; if (calm || e.target.closest("a, button, input, textarea, summary")) return; if (scroll < hero.h * .5 && clock < WRITTEN) { hurry = 7; Opening?.skip(); } waves.push({ x: e.clientX, y: e.clientY + scrollY, t: now, power: 330 * S }); });       // one tap ends the words and finishes the name, and a wave runs through the bricks
 
 for (const d of $$(".days details")) d.addEventListener("toggle", () => { quiet = 0; years.forEach(raise); });
-for (const box of $$(".graph")) {
-  const tip = document.createElement("p"); tip.className = "tip"; tip.ariaHidden = "true"; box.append(tip); const words = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  const find = e => { const one = years.find(y => y.box === box), r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const near = one?.cells.filter(k => Math.abs(k.x - x) < one.p * .8 && Math.abs(k.y - y) < one.p * .8) || []; return { one, day: near.find(k => Math.abs(k.x - x) <= one.p * .5 && Math.abs(k.y - y) <= one.p * .5), cell: near.find(k => k.story >= 0) }; };
-  box.addEventListener("click", e => { const { one, cell } = find(e); if (cell) one.stories[cell.story].open = !one.stories[cell.story].open; }); box.addEventListener("pointermove", e => { const { day, cell } = find(e), k = cell || day; box.style.cursor = cell ? "pointer" : "default"; tip.classList.toggle("on", !!k); if (k) { tip.textContent = words.format(new Date(k.date)); tip.style.left = clamp(k.x, 90, box.clientWidth - 90) + "px"; tip.style.top = k.y + "px"; } }); box.addEventListener("pointerleave", () => tip.classList.remove("on"));
+// the number and the date of a day. With a mouse for the square under it, with a finger for the nearest day with work, because the squares are small there. A red day also opens its story
+const DATE = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }), finger = matchMedia("(hover: none)");
+function watch(box) {
+  if ($(".tip", box)) return; const tip = document.createElement("p"); tip.className = "tip"; tip.ariaHidden = "true"; box.append(tip); let off = 0;
+  const find = e => {
+    const one = years.find(y => y.box === box), r = box.getBoundingClientRect(), far = k => Math.max(Math.abs(k.x - e.clientX + r.left), Math.abs(k.y - e.clientY + r.top)) / one.p, near = (one?.cells || []).filter(k => far(k) < (finger.matches ? 1.4 : .8)).sort((a, b) => far(a) - far(b));
+    return { one, day: near.find(k => k.story >= 0) || finger.matches && near.find(k => k.count) || near.find(k => far(k) <= .5) };
+  };
+  const show = ({ day: k }) => { box.style.cursor = k?.story >= 0 ? "pointer" : "default"; tip.classList.toggle("on", !!k); if (!k) return; tip.textContent = `${k.count || "No"} contribution${k.count === 1 ? "" : "s"}, ${DATE.format(new Date(k.date))}`; const half = tip.offsetWidth / 2; tip.style.left = clamp(k.x, half, box.clientWidth - half) + "px"; tip.style.top = k.y + "px"; };
+  box.addEventListener("click", e => { const found = find(e), { one, day } = found; if (day?.story >= 0) one.stories[day.story].open = !one.stories[day.story].open; if (finger.matches) { show(found); clearTimeout(off); off = setTimeout(() => tip.classList.remove("on"), 2600); } });
+  box.addEventListener("pointermove", e => { if (e.pointerType === "mouse") show(find(e)); }); box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.classList.remove("on"); });
 }
+$$(".graph").forEach(watch);
+onDays = () => { if (!hero) return; $$(".graph").forEach(watch); if ($$(".year").length !== years.length || !years.every(one => one.renew())) changed(); quiet = 0; };
 $$(".tile").forEach((button, i) => button.addEventListener("click", e => { const r = $("img", button).getBoundingClientRect(); tiles.touched = true; quiet = 0; turnTile(tiles[i], !tiles[i].on, e.detail ? [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] : [0, 0]); }));
 // a click on a picture opens the website of that project, and a logo turns around once when the mouse comes to it
 const jobs = $$(".projects article"), visit = i => $(".links a", jobs[i]).click(); $(".frame").addEventListener("click", () => visit(pools.shots.goal)); jobs.forEach((a, i) => $(".shot", a).addEventListener("click", () => visit(i)));

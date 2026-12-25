@@ -10,7 +10,7 @@ My portfolio, built from bricks: one for every day I work.
 
 - **Opening.** A red brick types LET'S BUILD like code. The words burst into a wall, I turn to the front and my name is painted behind me. One tap or scroll skips the words.
 - **What I do.** The same bricks build a website, an app and an online shop.
-- **My journey.** Every square is one real day on my GitHub. The red ones open a story.
+- **My journey.** Every square is one real day on my GitHub, and it updates itself. The lighter it is, the more I did. The red ones open a story.
 - **My projects.** The bricks turn around and show the next project.
 - **My skills.** One tower for each skill, one layer for each public project that uses it.
 - **Days without code.** Dark bricks with my hobbies on the back.
@@ -38,17 +38,24 @@ All text is in `index.html`, and the bricks read it too:
 | `formaction` on the form's button | where messages go: a `mailto:` address or the `https` address of a form service |
 
 - After changing a picture or a logo: `node tools/pictures.mjs`
-- For newer days from GitHub: `node tools/days.mjs Mrinmoy-programmer07`
+- The GitHub name behind My journey is in `api/days.mjs`.
 - The words LET'S BUILD and their timing are in `js/opening.js`.
 
 Every push to `main` updates the live site.
+
+## The days from GitHub
+
+`api/days.mjs` runs on the web server and reads my public contribution page, at most once a minute. It needs no key. An open page asks it again every five minutes, and only the bricks that are different change. A new year gets its own wall with its first contribution.
+
+`data/days.js` is a saved copy. The page starts with it and keeps it when GitHub does not answer. To save a newer one: `node tools/days.mjs`
 
 ## Folders
 
 | Folder | What is in it |
 | --- | --- |
 | `js/` | `gl.js` draws, `bricks.js` moves the bricks, `shapes.js` says what they build, `portrait.js` turns me to the front, `opening.js` types the first words, `main.js` brings it all together |
-| `data/` | the portrait, the painted name and my GitHub days |
+| `api/` | gets my days from GitHub |
+| `data/` | the portrait, the painted name and a copy of my GitHub days |
 | `pictures/`, `logos/` | what the bricks show |
 | `brand/` | my logo, for dark and white backgrounds, with and without the name |
 | `font/` | the two fonts and their licenses |

@@ -6,15 +6,17 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 // five steps like on GitHub, from a day without work to a very full one
 const DAYS = ["#241f1c", "#4c3b30", "#8b6f54", "#d6bb95", "#ff3a1d"].map(rgb);
+// the same for the real days in the journey. There red is only for the days with a story
+const REAL = ["#3a322b", "#6f5743", "#a08363", "#cfb48d", "#fbf1e0"].map(rgb);
 const COLOR = { night: rgb("#15110f"), dark: DAYS[0], brown: DAYS[1], mid: DAYS[2], sand: DAYS[3], red: DAYS[4], cream: rgb("#f3e9d8"), wood: rgb("#68503d") };
 
 /* ---------- the calendar ---------- */
 const random = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const DAY = 864e5, utc = (y, m, d) => Date.UTC(y, m, d);
-/* All days of a year: week (0 to 53), weekday (0 is Sunday) and how much was done, from 0 to 4. The numbers are the real ones from data/days.js */
+/* All days of a year: week (0 to 53), weekday (0 is Sunday), how much was done, from 0 to 4, and the number of contributions. They are the real ones from GitHub, see api/days.mjs */
 function year(y, last = Infinity) {
-  const real = window.DAYS?.years?.[y], first = utc(y, 0, 1), shift = new Date(first).getUTCDay(), list = [];
-  for (let t = first, i = 0; t < utc(y + 1, 0, 1) && t <= last; t += DAY, i++) list.push({ week: Math.floor((i + shift) / 7), day: (i + shift) % 7, date: new Date(t).toISOString().slice(0, 10), level: Math.min(4, +real?.[i] || 0) });
+  const first = utc(y, 0, 1), shift = new Date(first).getUTCDay(), list = [];
+  for (let t = first, i = 0; t < utc(y + 1, 0, 1) && t <= last; t += DAY, i++) { const date = new Date(t).toISOString().slice(0, 10), [level, count] = window.DAYS?.[date] || [0, 0]; list.push({ week: Math.floor((i + shift) / 7), day: (i + shift) % 7, date, level, count }); }
   return list;
 }
 
@@ -117,5 +119,5 @@ function tower(level, p, a, logo) {
   return cells;
 }
 
-Object.assign(window.Wall, { rgb, DAYS_COLOR: DAYS, COLOR, random, year, website, app, shop, picture, tower, TOWER });
+Object.assign(window.Wall, { rgb, DAYS_COLOR: DAYS, REAL_COLOR: REAL, COLOR, random, year, website, app, shop, picture, tower, TOWER });
 })();

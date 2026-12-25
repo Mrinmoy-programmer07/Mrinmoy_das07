@@ -82,6 +82,7 @@ button, summary, .button, .shot, .frame { -webkit-user-select: none; user-select
 .journey { padding-block: 16vh 6vh }
 .year { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(0, 11fr); column-gap: 3vw; margin-top: clamp(64px, 11vh, 120px) }
 .year h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 780; font-stretch: 120%; line-height: 1; letter-spacing: -.03em; padding-top: 18px }
+.year small { display: block; margin-top: 12px; font-size: 16px; font-weight: 500; font-stretch: 100%; line-height: 1.4; letter-spacing: 0; color: var(--sand) }
 .graph { position: relative; width: 100%; aspect-ratio: 53.6 / 8.2 }
 .tip { position: absolute; z-index: 2; padding: 5px 11px 6px; border-radius: 6px; background: var(--paper); color: var(--night); font-size: 14px; font-weight: 620; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 20px)); transition: opacity .15s }
 .tip.on { opacity: 1 }
@@ -181,7 +182,7 @@ footer a { padding: 10px 0; pointer-events: auto }
 
   .journey, .skills, .hobbies { padding-block: 70px }
   .year { display: block }
-  .year h3 { padding: 0 0 18px }
+  .year h3 { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 18px }
   .graph { aspect-ratio: 27 / 16.4 }
   .days { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) }
 
