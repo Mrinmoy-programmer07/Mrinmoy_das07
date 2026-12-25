@@ -2,10 +2,11 @@
 <html lang="en" class="plain">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mrinmoy Das, developer</title>
 <meta name="description" content="Mrinmoy Das is a developer who builds websites, apps and online shops.">
 <meta name="theme-color" content="#0e0c0b">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <link rel="canonical" href="https://mrinmoyapi.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mrinmoyapi.vercel.app/">
@@ -23,14 +24,14 @@
   /* "plain" is the page without 3D, with every picture as a normal picture. It is the start, so nothing is missing when scripts are blocked.
      Here it is taken away before the first drawing, and it comes back when the wall could not start. */
   { const page = document.documentElement.classList; page.remove("plain");
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && /^(#top|#test.*)?$/.test(location.hash)) page.add("speaks");          // the opening words, see js/opening.js
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && /^(#top)?$/.test(location.hash)) page.add("speaks");          // the opening words, see js/opening.js
     addEventListener("DOMContentLoaded", () => { if (!window.Wall?.runs) { page.add("plain"); page.remove("speaks"); } }); }
 </script>
 </head>
 
 <body>
 <a class="skip" href="#what">Skip to the content</a>
-<canvas id="wall" aria-hidden="true"></canvas>
+<div class="wall"><canvas id="wall" aria-hidden="true"></canvas></div>
 
 <header class="top">
   <a class="brand" href="#top">
@@ -244,6 +245,6 @@
 <script src="js/opening.js"></script>
 <script src="js/main.js"></script>
 <script src="data/turn-1.js"></script>
-<script src="data/turn-2.js" async></script>
+<script src="data/turn-2.js" async onerror="TURN_REST = []"></script>
 </body>
 </html>

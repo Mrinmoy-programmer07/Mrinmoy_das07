@@ -124,7 +124,7 @@ void main() { vec2 q = gl_FragCoord.xy * 4. / uView.w, p = vec2(q.x, uView.y - q
 const person = program(QUAD, SCREEN + `
 in vec2 vAt; out vec4 o; uniform sampler2D uA, uB; uniform vec2 uRes; uniform float uMix, uTight, uBreath, uRest, uTurn, uShown, uFoot, uSolid;
 const vec3 BEIGE = vec3(1., .86, .72);
-vec4 look(vec2 p) { return mix(texture(uA, p), texture(uB, p), uMix); }
+vec4 look(vec2 p) { return uMix > .999 ? texture(uB, p) : mix(texture(uA, p), texture(uB, p), uMix); }
 void main() {
   vec2 u = vec2(vAt.x, vAt.y * LONGER), p = here(); float chest = smoothstep(.52, .92, u.y), sh = smoothstep(.40, .62, u.y), body = smoothstep(.45, .56, u.y);
   u.y += uBreath * (1.55 + 2.9 * sh * (1. - .7 * chest)) / 1000.; u.x -= uBreath * .0052 * chest * (u.x - .5); u.y = min(u.y, .998);
@@ -144,17 +144,13 @@ void main() {
 
 /* ---------- helpers ---------- */
 function program(vertex, fragment) {
-  const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, COMMON + vertex], [gl.FRAGMENT_SHADER, COMMON + fragment]]) {
-    const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-    gl.attachShader(p, s);
-  }
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-  const at = {};
+  const p = gl.createProgram(), shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => { const s = gl.createShader(type); gl.shaderSource(s, COMMON + source); gl.compileShader(s); gl.attachShader(p, s); return s; });
+  gl.linkProgram(p); return { p, shaders, at: {} };
+}
+// the browser builds all programs at the same time, as long as nobody asks for one of them. So this comes at the end
+function ready({ p, shaders, at }) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(shaders.map(s => gl.getShaderInfoLog(s)).join("") + gl.getProgramInfoLog(p));
   for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const u = gl.getActiveUniform(p, i); at[u.name.replace("[0]", "")] = { where: gl.getUniformLocation(p, u.name), type: u.type }; }
-  return { p, at };
 }
 function use(prog, ...sets) {
   gl.useProgram(prog.p); let unit = 0;
@@ -249,6 +245,7 @@ function draw(count, s) {
   if (man && same === softFor) shadeMap = soft; else if (man) { softFor = same; gl.bindFramebuffer(gl.FRAMEBUFFER, soft.f); gl.viewport(0, 0, soft.w, soft.h); use(shade, shared, { uA: man.a, uMan: man.rect, uS: man.scale, uShown: man.shown, uFoot: man.values.uFoot }); gl.drawArrays(gl.TRIANGLES, 0, 3); shadeMap = soft; }
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT);
+  if (s.hidden) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor(s.hidden * view.dpr), canvas.width, canvas.height); }          // nobody can see the lowest part now, so it is left out
   const lights = { uShadow: { t: sunMap.t, sampler: compare }, uDeep: { t: sunMap.t, sampler: plainly }, uShade: shadeMap, uGrain: grain };
   const drawMan = solid => { use(person, shared, { uA: man.a, uB: man.b, uRect: [man.seen[0], man.seen[1], man.seen[2], man.seen[3] * 1.4], uZ: man.z, uSolid: solid }, man.values); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   if (man) drawMan(1);
@@ -262,11 +259,11 @@ function draw(count, s) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   if (s.name) for (const part of s.name.parts) { use(paint, shared, { uShade: shadeMap, uZ: 24 }, s.name.values, part); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   if (man) { gl.depthFunc(gl.LESS); drawMan(0); gl.depthFunc(gl.LEQUAL); }
-  gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
 }
 
-Object.assign(window.Wall, { gl, canvas, view, resize, draw, data, STRIDE, MOST, texture, drop, setPictures }); root.classList.remove("plain");
-// phones can take the graphics memory away while the page is in the background
+[brick, cast, back, paint, shade, person].forEach(ready); Object.assign(window.Wall, { gl, canvas, view, resize, draw, data, STRIDE, MOST, texture, drop, setPictures }); root.classList.remove("plain");
+// phones can take the graphics memory away while the page is in the background. Then the page without 3D comes, and the wall starts again, but not twice in one minute and never while somebody is writing a message
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); root.classList.add("plain"); });
-canvas.addEventListener("webglcontextrestored", () => { if (![...document.querySelectorAll("input, textarea")].some(f => f.value)) location.reload(); });
+canvas.addEventListener("webglcontextrestored", () => { try { if (Date.now() - (sessionStorage.again || 0) < 60000 || [...document.querySelectorAll("input, textarea")].some(f => f.value)) return; sessionStorage.again = Date.now(); location.reload(); } catch {} });
 })();
