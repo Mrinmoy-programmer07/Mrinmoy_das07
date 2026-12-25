@@ -1,0 +1,235 @@
+@font-face { font-family: "Wall Sans"; src: url(font/WallSans.woff2) format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap }
+@font-face { font-family: "Water Brush"; src: url(font/WaterBrush-name.ttf); font-display: swap }
+
+:root {
+  --night: #0e0c0b;
+  --clay: #1c1815;
+  --clay-2: #2a231e;
+  --sand: #b9a98f;
+  --paper: #f4ecdf;
+  --red: #ff3a1d;
+  --edge: clamp(20px, 6vw, 104px);
+  --bar: 72px;
+  --out: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box }
+html { background: var(--night); scroll-behavior: smooth; overflow-x: clip; -webkit-text-size-adjust: 100% }
+body { margin: 0; color: var(--paper); font: 430 18px/1.55 "Wall Sans", "Segoe UI", system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, p, ul { margin: 0; padding: 0 }
+p { text-wrap: pretty }
+ul { list-style: none }
+a { color: inherit }
+img { display: block; max-width: 100%; height: auto }
+section { position: relative; padding-inline: var(--edge); scroll-margin-top: 0 }
+
+/* the bricks are drawn behind the text and stay where the window is */
+#wall { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; display: block; background: var(--night) }
+
+h2 { font-size: clamp(40px, 5.4vw, 84px); font-weight: 780; font-stretch: 118%; line-height: 1.02; letter-spacing: -.028em; text-wrap: balance }
+h3 { font-size: clamp(27px, 2.5vw, 38px); font-weight: 720; font-stretch: 112%; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance }
+.lead a { text-decoration-color: var(--red); text-underline-offset: 4px }
+.lead { margin-top: 18px; max-width: 34em; color: var(--sand); font-size: clamp(18px, 1.45vw, 21px); text-wrap: pretty }
+
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; border-radius: 4px }
+summary, .tile, .button, .write :is(input, textarea) { scroll-margin-block: 96px 28px }          /* never hidden under the top line */
+.skip { position: fixed; left: 12px; top: -80px; z-index: 9; padding: 10px 16px; background: var(--paper); color: var(--night); border-radius: 6px }
+.skip:focus { top: 12px }
+
+.button { display: inline-block; padding: 14px 24px 15px; border: 0; border-radius: 7px; background: var(--red); color: #190502; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; box-shadow: inset 1px 1px 0 #ff7d63, inset -1px -2px 0 #c0240d, 0 8px 18px #0009; transition: transform .16s var(--out), background-color .2s }
+.button:active { transform: translateY(2px) scale(.985) }
+
+/* a small tag on everything that is only an example */
+[data-sample] > h2::after, [data-sample] > .words > h2::after, .tile[data-sample] span::after { content: "Sample"; display: inline-block; margin-left: .7em; padding: 4px 9px 5px; border-radius: 5px; background: var(--clay-2); color: var(--sand); font-size: 14px; font-weight: 560; font-stretch: 100%; line-height: 1.2; letter-spacing: 0; vertical-align: middle }
+
+/* ---------- top line ---------- */
+.top { position: fixed; inset: 0 0 auto; z-index: 5; height: var(--bar); padding-inline: var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 16px; font-weight: 560 }
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#0e0c0b 80%, #0e0c0b00); transition: opacity .4s }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 720; font-stretch: 112%; white-space: nowrap; text-decoration: none }
+.brand span { transition: opacity .25s }
+.at-top .brand span { opacity: 0 }          /* the big painted name is there, so only the logo stays */
+.logo { flex: none; width: 40px; height: 40px; overflow: visible; transform-origin: 0 50%; transition: transform .6s var(--out) }
+.top nav { display: flex; gap: clamp(14px, 2.2vw, 34px) }
+.top nav a { padding: 8px 0; color: var(--sand); text-decoration: none; transition: color .2s }
+.top nav a[aria-current], .top nav a:focus-visible { color: var(--paper) }
+.menu { display: none }
+
+/* ---------- opening ---------- */
+.open { height: 100vh; height: 100svh; min-height: 340px }
+.open h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.hello { position: absolute; left: var(--edge); bottom: 60px; max-width: 320px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; line-height: 1.4 }
+.hello .role { font-size: clamp(26px, 2.3vw, 36px); font-weight: 760; font-stretch: 116%; line-height: 1.1; letter-spacing: -.02em }
+.hello .button { margin-top: 14px }
+@media (max-aspect-ratio: 95/100) { .hello { bottom: 26px; right: var(--edge); max-width: none } }          /* window higher than wide: the text stands on the coat */
+
+/* ---------- what I do ---------- */
+.what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 4vw; padding-top: 14vh }
+.what .words { padding-bottom: 12vh }
+.what h2 { margin-bottom: 12vh }
+.what article { min-height: 74vh }
+.what article:last-child { min-height: 46vh }
+.what article p { margin-top: 14px; max-width: 24em; color: var(--sand) }
+.what article .stage { display: none }
+.stage.shared { position: sticky; top: 0; height: 100vh; margin-right: calc(var(--edge) * -.5) }
+
+/* ---------- journey ---------- */
+.journey { padding-block: 16vh 6vh }
+.year { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(0, 11fr); column-gap: 3vw; margin-top: clamp(64px, 11vh, 120px) }
+.year h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 780; font-stretch: 120%; line-height: 1; letter-spacing: -.03em; padding-top: 18px }
+.graph { position: relative; width: 100%; aspect-ratio: 53.6 / 8.2 }
+.tip { position: absolute; z-index: 2; padding: 5px 11px 6px; border-radius: 6px; background: var(--paper); color: var(--night); font-size: 14px; font-weight: 620; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 20px)); transition: opacity .15s }
+.tip.on { opacity: 1 }
+.graph span { position: absolute; top: 0; font-size: 13px; line-height: 1; color: var(--sand) }
+.days { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 3vw; margin-top: 26px }
+summary { list-style: none; cursor: pointer; font-weight: 640; padding: 10px 0 }
+summary::-webkit-details-marker { display: none }
+summary time { display: block; font-size: 15px; font-weight: 500; color: var(--sand) }
+summary time::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 3px; background: var(--red) }
+details[open] summary { color: #ff8b76 }
+details p { color: var(--sand); max-width: 30em }
+
+/* ---------- projects ---------- */
+.projects { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 10fr); gap: 4vw; padding-top: 14vh }
+.projects .words { padding-bottom: 14vh }
+.projects h2 { margin-bottom: 10vh }
+.projects article { min-height: 78vh }
+.projects article:last-child { min-height: 44vh }
+.projects article p { margin-top: 14px; max-width: 26em; color: var(--sand) }
+.projects .made { font-size: 15px }
+.projects .links { display: flex; flex-wrap: wrap; gap: 4px 26px; max-width: none }
+.links a { padding: 8px 0; color: var(--paper); font-weight: 640; text-decoration: underline 2px var(--red); text-underline-offset: 7px }
+.projects .shot { display: none }
+.shot, .frame { cursor: pointer }
+.screen { position: sticky; top: 0; height: 100vh; display: grid; place-items: center }
+
+/* ---------- skills ---------- */
+.skills { padding-block: 14vh 8vh }
+.towers { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: 4vh }
+.towers li { height: clamp(380px, 62vh, 620px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-weight: 640; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.4; text-align: center }
+.towers small { font-size: 14px; font-weight: 450; color: var(--sand) }
+.towers img { display: none }
+
+/* ---------- hobbies ---------- */
+.hobbies { padding-block: 14vh }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 40px); margin-top: 6vh }
+.tile { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 620; text-align: left; cursor: pointer }
+.tile img { width: 100%; aspect-ratio: 4 / 3; opacity: 0 }
+.tile span { display: block; padding-top: 16px }
+
+/* ---------- connect ---------- */
+.connect { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 4vw; align-items: center; padding-block: 6vh 18vh }
+.social { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.social a { --high: clamp(270px, 46vh, 420px); height: var(--high); padding-top: calc(var(--high) - 58px); display: flex; flex-direction: column; align-items: center; font-size: clamp(16px, 1.35vw, 20px); font-weight: 640; line-height: 1.4; text-align: center; text-decoration: none }
+.social a[href] span { text-decoration: underline 2px transparent; text-underline-offset: 6px; transition: text-decoration-color .2s }
+.social small { margin-top: 4px; font-size: 15px; font-weight: 450; color: var(--sand) }
+.social img { display: none }
+
+/* ---------- contact ---------- */
+.contact { min-height: 100vh; min-height: max(100svh, 760px); display: grid; align-items: center }
+.contact .me { position: absolute; right: 2vw; bottom: 0; width: 54vw; height: min(92vh, 60vw) }
+.write { position: absolute; display: grid; align-content: center; gap: 16px }
+.write h2 { font-size: clamp(32px, 3.3vw, 52px); margin-bottom: 8px }
+.write label { display: grid; gap: 6px; font-size: 16px; font-weight: 560; color: var(--sand) }
+.write input, .write textarea { width: 100%; padding: 12px 14px 13px; border: 1px solid #3b3129; border-radius: 7px; background: var(--clay); color: var(--paper); font: inherit; font-size: 17px; font-weight: 450; resize: vertical; transition: border-color .2s }
+.write input:focus, .write textarea:focus { outline: 0; border-color: var(--paper) }
+.write [aria-invalid=true] { border-color: var(--red) }
+.write .button { justify-self: start }
+.answer { min-height: 3em; font-size: 16px; color: var(--sand) }
+.answer a { color: var(--paper); text-decoration-color: var(--red); text-underline-offset: 4px }
+
+footer { position: relative; display: flex; justify-content: space-between; gap: 20px; padding: 22px var(--edge) 26px; font-size: 15px; color: var(--sand) }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: #ff5437 }
+  .top nav a:hover, footer a:hover, summary:hover { color: var(--paper) }
+  .social a[href]:hover span { text-decoration-color: var(--red) }
+}
+
+/* ---------- low windows, like a small laptop ---------- */
+@media (min-width: 861px) and (max-height: 760px) {
+  .contact { min-height: max(100svh, 620px) }
+  .write { gap: 11px }
+  .write h2 { font-size: 33px; margin-bottom: 4px }
+  .write input { padding-block: 8px 9px }
+  .write textarea { height: 88px }
+}
+
+/* ---------- phones and narrow windows ---------- */
+@media (max-width: 860px) {
+  body { font-size: 17px }
+  .menu { display: block; padding: 9px 15px 10px; border: 0; border-radius: 7px; background: var(--clay-2); color: var(--paper); font: inherit; font-weight: 640 }
+  .top nav { position: absolute; top: var(--bar); right: var(--edge); display: none; flex-direction: column; gap: 0; min-width: 190px; padding: 8px 22px; border-radius: 10px; background: var(--clay-2) }
+  .top nav a { padding: 11px 0; color: var(--paper) }
+  .menu[aria-expanded=true] + nav { display: flex }
+
+  .what, .projects { display: block; padding-top: 90px }
+  .what .words, .projects .words { padding-bottom: 40px }
+  .what h2, .projects h2 { margin-bottom: 8px }
+  .stage.shared, .screen { display: none }
+  .what article, .what article:last-child, .projects article, .projects article:last-child { min-height: 0; padding-bottom: 56px }
+  .what article .stage { display: block; height: min(88vw, 560px, 80vh); margin-inline: calc(var(--edge) * -.6) }
+  .projects .shot { display: block; aspect-ratio: 16 / 9; max-width: 124vh; margin: 26px calc(var(--edge) * -.5) 26px }
+  .projects .shot img { opacity: 0 }
+
+  .journey, .skills, .hobbies { padding-block: 70px }
+  .year { display: block }
+  .year h3 { padding: 0 0 18px }
+  .graph { aspect-ratio: 27 / 16.4 }
+  .days { grid-template-columns: 1fr }
+
+  .towers { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); row-gap: 26px }
+  .towers li { height: 300px }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) }
+
+  .connect { display: block; padding-block: 40px 90px }
+  .social { margin: 20px calc(var(--edge) * -.5) 0 }
+  .social a { --high: 220px }
+  .social small { font-size: 14px; overflow-wrap: anywhere }
+
+  .contact { display: block; padding-block: 60px 30px }
+  .contact .me { position: relative; right: auto; width: auto; height: min(118vw, 640px, 125vh); margin-inline: calc(var(--edge) * -1) }
+  .write { position: relative; inset: auto !important; width: auto !important; height: auto !important; padding-top: 30px }
+}
+
+/* ---------- without 3D graphics everything is still there ---------- */
+.plain #wall { display: none }
+.plain .open { display: grid; align-content: center; height: auto; min-height: 100svh; padding-block: 90px 40px }
+.plain .open h1 { position: static; width: auto; height: auto; clip-path: none; font: 400 clamp(76px, 17vw, 260px)/1.1 "Water Brush", cursive }
+.plain .hello, .plain .write { position: static }
+.plain .brand span { opacity: 1 }
+.plain .what article .stage, .plain .stage.shared, .plain .graph, .plain .screen, .plain .contact .me, .plain .lead { display: none }
+.plain .what, .plain .projects { display: block }
+.plain .what article, .plain .projects article { min-height: 0; padding-bottom: 60px }
+.plain .projects .shot { display: block; max-width: 900px; margin-bottom: 24px }
+.plain .projects .shot img, .plain .tile img { opacity: 1 }
+.plain .connect { display: block }
+.plain :is(.towers, .social) { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 34px 20px; margin: 4vh 0 0 }
+.plain :is(.towers li, .social a) { height: auto; padding: 0; align-items: flex-start }
+.plain :is(.towers, .social) img { display: block; width: 76px; height: 76px; margin-bottom: 10px; border-radius: 14px; outline: 1px solid #ffffff1f; outline-offset: -1px }
+
+/* ---------- the logo moves: its sides come together, then the red brick falls onto them ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .logo .side { animation: side .6s .1s var(--out) backwards }
+  .logo .side + .side { --from: 30px }
+  .logo .lid { animation: lid .95s .45s backwards; transition: transform .3s var(--out) }
+  @supports (transition-timing-function: linear(0, 1)) { .logo .lid { transition: transform .55s linear(0, .22 16%, 1 40%, .84 53%, 1 67%, .96 78%, 1) } }
+}
+/* while the red brick types the opening words the logo is bigger and still open. When the brick lands it gives a little */
+.speaks .top::before { opacity: 0 }
+.speaks .logo { transform: scale(1.6) }
+.speaks .brand span { translate: 26px }
+.landed .logo { transition-delay: .45s }
+.speaks .logo .lid { animation: busy 9s }
+.landed .logo .lid { animation-delay: -.456s }
+.landed .logo .side { animation: knock .42s ease-out }
+@keyframes busy { from, to { opacity: 0 } }
+@keyframes knock { 22% { transform: translateY(5px) } 60% { transform: translateY(-1.5px) } }
+@keyframes side { from { transform: translateX(var(--from, -30px)); opacity: 0 } }
+@keyframes lid { from { transform: translateY(-80px); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .9, .6) } 48% { transform: none; opacity: 1; animation-timing-function: ease-out } 64% { transform: translateY(-11px); animation-timing-function: ease-in } 80% { transform: none; animation-timing-function: ease-out } 89% { transform: translateY(-2.5px); animation-timing-function: ease-in } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .brand:hover .lid { transform: translateY(-20px); transition: transform .22s var(--out) } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  * { transition: none !important }
+}

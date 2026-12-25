@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en" class="plain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mrinmoy Das, developer</title>
+<meta name="description" content="Mrinmoy Das is a developer who builds websites, apps and online shops.">
+<meta name="theme-color" content="#0e0c0b">
+<link rel="canonical" href="https://mrinmoyapi.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mrinmoyapi.vercel.app/">
+<meta property="og:title" content="Mrinmoy Das, developer">
+<meta property="og:description" content="I build websites, apps and online shops.">
+<meta property="og:image" content="https://mrinmoyapi.vercel.app/brand/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mrinmoy Das in front of a wall of beige, dark and red bricks, with the name painted behind">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  /* "plain" is the page without 3D, with every picture as a normal picture. It is the start, so nothing is missing when scripts are blocked.
+     Here it is taken away before the first drawing, and it comes back when the wall could not start. */
+  { const page = document.documentElement.classList; page.remove("plain");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && /^(#top|#test.*)?$/.test(location.hash)) page.add("speaks");          // the opening words, see js/opening.js
+    addEventListener("DOMContentLoaded", () => { if (!window.Wall?.runs) { page.add("plain"); page.remove("speaks"); } }); }
+</script>
+</head>
+
+<body>
+<a class="skip" href="#what">Skip to the content</a>
+<canvas id="wall" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="#top">
+    <svg class="logo" viewBox="0 0 128 128" aria-hidden="true">
+      <path class="side" fill="#f4ecdf" d="M64 93.71A4 4 0 0 1 62 93.17L42.39 81.85A3.2 3.2 0 0 0 37.59 84.62L37.59 108.25A4 4 0 0 1 31.59 111.71L17.5 103.58A4 4 0 0 1 15.5 100.12L15.5 50.41A4 4 0 0 1 21.5 46.94L59.7 69A8.6 8.6 0 0 0 64 70.15h.7V93.71Z"/>
+      <path class="side" fill="#c9b38c" d="M64 70.15A8.6 8.6 0 0 0 68.3 69L106.5 46.94A4 4 0 0 1 112.5 50.41L112.5 100.12A4 4 0 0 1 110.5 103.58L96.41 111.71A4 4 0 0 1 90.41 108.25L90.41 84.62A3.2 3.2 0 0 0 85.61 81.85L66 93.17A4 4 0 0 1 64 93.71Z"/>
+      <path class="lid" fill="#ff3a1d" d="M62 16.64A4 4 0 0 1 66 16.64L101.9 37.36A4 4 0 0 1 101.9 44.29L66 65.01A4 4 0 0 1 62 65.01L26.1 44.29A4 4 0 0 1 26.1 37.36Z"/>
+    </svg>
+    <span>Mrinmoy Das</span>
+  </a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+  <nav id="links" aria-label="Main">
+    <a href="#what">What I do</a>
+    <a href="#journey">Journey</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#hobbies">Hobbies</a>
+    <a href="#connect">Connect</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="open" id="top" aria-labelledby="name">
+  <h1 id="name">Mrinmoy Das</h1>
+  <div class="hello">
+    <p class="role">Developer</p>
+    <p>I build websites, apps and online shops.</p>
+    <a class="button" href="#contact">Start a project</a>
+  </div>
+</section>
+
+<section class="what" id="what" aria-labelledby="what-title">
+  <div class="words">
+    <h2 id="what-title">What I do</h2>
+    <article data-build="website">
+      <div class="stage"></div>
+      <h3>Websites</h3>
+      <p>Fast pages that work on every phone and make it easy for people to reach you.</p>
+    </article>
+    <article data-build="app">
+      <div class="stage"></div>
+      <h3>Apps</h3>
+      <p>Tools for the browser and the phone that take over the work you still do by hand.</p>
+    </article>
+    <article data-build="shop">
+      <div class="stage"></div>
+      <h3>Online shops</h3>
+      <p>A clear way from the first look to the payment, and one simple place for you to run it.</p>
+    </article>
+  </div>
+  <div class="stage shared"></div>
+</section>
+
+<section class="journey" id="journey" aria-labelledby="journey-title">
+  <h2 id="journey-title">My journey</h2>
+  <p class="lead">Every square is one day. The light ones are days with public work on <a href="https://github.com/Mrinmoy-programmer07" target="_blank" rel="noopener">GitHub</a>, the red ones changed something. Pick a red one to read its story.</p>
+
+  <article class="year" data-year="2024">
+    <h3>2024</h3>
+    <div class="graph"></div>
+    <div class="days">
+      <details name="story" data-day="2024-08-18">
+        <summary><time datetime="2024-08-18">18 August</time> I join GitHub</summary>
+        <p>The first brick. I study computer science in Kolkata and work as a web developer intern at the same time.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="year" data-year="2025">
+    <h3>2025</h3>
+    <div class="graph"></div>
+    <div class="days">
+      <details name="story" data-day="2025-03-09">
+        <summary><time datetime="2025-03-09">9 March</time> My first public project</summary>
+        <p>DocPress, a website where schools give out certificates and anyone can check that they are real.</p>
+      </details>
+      <details name="story" data-day="2025-05-17">
+        <summary><time datetime="2025-05-17">17 May</time> An online shop</summary>
+        <p>ShopZone, built with React, TypeScript and Firebase.</p>
+      </details>
+      <details name="story" data-day="2025-10-25">
+        <summary><time datetime="2025-10-25">25 October</time> A place for games</summary>
+        <p>Surge, where people meet online and play small games against each other.</p>
+      </details>
+      <details name="story" data-day="2025-11-24">
+        <summary><time datetime="2025-11-24">24 November</time> A website as a team</summary>
+        <p>Three of us build Aperture Alchemist for a photo and video studio. You can see it further down.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="year" data-year="2026">
+    <h3>2026</h3>
+    <div class="graph"></div>
+    <div class="days">
+      <details name="story" data-day="2026-04-04">
+        <summary><time datetime="2026-04-04">4 April</time> An app to split bills</summary>
+        <p>SplitX works out who owes what, and friends pay each other back right there.</p>
+      </details>
+      <details name="story" data-day="2026-12-08">
+        <summary><time datetime="2026-12-08">8 December</time> A hackathon</summary>
+        <p>I start XORN. Two weeks later it warns people before they sign the wrong payment.</p>
+      </details>
+      <details name="story" data-day="2026-12-22">
+        <summary><time datetime="2026-12-22">22 December</time> A vault for the family</summary>
+        <p>AfterLife goes online. It keeps digital money safe and passes it on when its owner no longer can.</p>
+      </details>
+      <details name="story" data-day="2026-12-24">
+        <summary><time datetime="2026-12-24">24 December</time> This website</summary>
+        <p>Built from one brick for every day.</p>
+      </details>
+    </div>
+  </article>
+</section>
+
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <div class="words">
+    <h2 id="projects-title">My projects</h2>
+    <article>
+      <div class="shot"><img src="pictures/afterlife.webp" width="1280" height="720" alt="The AfterLife website: a samurai in front of a red sun, with cherry blossoms on orange" loading="lazy"></div>
+      <h3>AfterLife</h3>
+      <p>A vault for digital money that opens for your family when you are gone. You check in from time to time. If you fall silent, people you trust confirm it and your heirs receive their share.</p>
+      <p class="made">Built alone in December 2026 with React, TypeScript, GSAP and Rust. It runs on the Stellar test network, without real money.</p>
+      <p class="links"><a href="https://after-life-delta.vercel.app/" target="_blank" rel="noopener" aria-label="Open the website of AfterLife">Open the website</a> <a href="https://github.com/Mrinmoy-programmer07/AfterLife." target="_blank" rel="noopener" aria-label="See the code of AfterLife">See the code</a></p>
+    </article>
+    <article>
+      <div class="shot"><img src="pictures/xorn.webp" width="1280" height="720" alt="The XORN website: a payment taken apart into six layers, with the verdict Blocked on top" loading="lazy"></div>
+      <h3>XORN</h3>
+      <p>Shows what a payment will really do before you sign it. XORN tries it out on a test network and warns you when the result is not what you wanted.</p>
+      <p class="made">Built alone in December 2026 for the hackathon Stellar Build Your Bridge, with Next.js, TypeScript, Three.js and Rust.</p>
+      <p class="links"><a href="https://xorn.vercel.app/" target="_blank" rel="noopener" aria-label="Open the website of XORN">Open the website</a> <a href="https://github.com/Mrinmoy-programmer07/XORN" target="_blank" rel="noopener" aria-label="See the code of XORN">See the code</a></p>
+    </article>
+    <article>
+      <div class="shot"><img src="pictures/aperture-alchemist.webp" width="1280" height="720" alt="The Aperture Alchemist website: a large white title on black with three photos below" loading="lazy"></div>
+      <h3>Aperture Alchemist</h3>
+      <p>A website for a photo and video studio. The photos fly in while you scroll, and one small menu leads to the albums, the services and the contact page.</p>
+      <p class="made">Built in a team of three in November and December 2025, with Next.js, TypeScript, Tailwind CSS and Framer Motion.</p>
+      <p class="links"><a href="https://aperture-alchemist-tau.vercel.app/" target="_blank" rel="noopener" aria-label="Open the website of Aperture Alchemist">Open the website</a></p>
+    </article>
+  </div>
+  <div class="screen"><div class="frame"></div></div>
+</section>
+
+<section class="skills" id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">My skills</h2>
+  <p class="lead">Every layer is one of my public projects. The more I use something, the taller its tower.</p>
+  <ul class="towers">
+    <li data-level="16"><img src="logos/typescript.svg" width="128" height="128" alt=""><span>TypeScript</span> <small>16 projects</small></li>
+    <li data-level="16"><img src="logos/react.svg" width="128" height="128" alt=""><span>React</span> <small>16 projects</small></li>
+    <li data-level="14"><img src="logos/tailwindcss.svg" width="128" height="128" alt=""><span>Tailwind CSS</span> <small>14 projects</small></li>
+    <li data-level="11"><img src="logos/nextjs.svg" width="128" height="128" alt=""><span>Next.js</span> <small>11 projects</small></li>
+    <li data-level="7"><img src="logos/firebase.svg" width="128" height="128" alt=""><span>Firebase</span> <small>7 projects</small></li>
+    <li data-level="5"><img src="logos/gsap.svg" width="128" height="128" alt=""><span>GSAP</span> <small>5 projects</small></li>
+    <li data-level="4"><img src="logos/threejs.svg" width="128" height="128" alt=""><span>Three.js</span> <small>4 projects</small></li>
+    <li data-level="3"><img src="logos/rust.svg" width="128" height="128" alt=""><span>Rust</span> <small>3 projects</small></li>
+  </ul>
+</section>
+
+<section class="hobbies" id="hobbies" aria-labelledby="hobbies-title">
+  <h2 id="hobbies-title">Days without code</h2>
+  <p class="lead">The dark squares are my days off. Turn them over to see what I do then.</p>
+  <div class="tiles">
+    <button class="tile" type="button" aria-pressed="false"><img src="pictures/riding.webp" width="960" height="720" alt="" loading="lazy"><span>Riding my motorbike</span></button>
+    <button class="tile" type="button" aria-pressed="false"><img src="pictures/drawing.webp" width="960" height="720" alt="" loading="lazy"><span>Drawing</span></button>
+    <button class="tile" type="button" aria-pressed="false"><img src="pictures/football.webp" width="960" height="720" alt="" loading="lazy"><span>Playing football</span></button>
+  </div>
+</section>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <div>
+    <h2 id="connect-title">Let’s connect</h2>
+    <p class="lead">Pick a brick to find me there.</p>
+  </div>
+  <ul class="social">
+    <li><a href="https://www.instagram.com/mrinmoy.mov_/" target="_blank" rel="me noopener"><img src="logos/instagram.svg" width="128" height="128" alt=""><span>Instagram</span> <small>mrinmoy.mov_</small></a></li>
+    <li><a href="https://x.com/mrinmoyddas1" target="_blank" rel="me noopener"><img src="logos/x.svg" width="128" height="128" alt=""><span>X</span> <small>mrinmoyddas1</small></a></li>
+    <li><a href="https://www.linkedin.com/in/mrinmoy-das07/" target="_blank" rel="me noopener"><img src="logos/linkedin.svg" width="128" height="128" alt=""><span>LinkedIn</span> <small>mrinmoy-das07</small></a></li>
+  </ul>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="me"></div>
+
+  <!-- mailto: opens the visitor's mail program with the message in it. With an https address in "action" (a form service, without enctype) it is sent right from here -->
+  <form class="write" action="mailto:mrinmoyddas1@gmail.com" method="post" enctype="text/plain">
+    <h2 id="contact-title">The next brick is for your project</h2>
+    <label>Your name <input name="name" autocomplete="name" required></label>
+    <label>Your email <input name="email" type="email" autocomplete="email" required></label>
+    <label>What do you want to build? <textarea name="message" rows="4" required></textarea></label>
+    <button class="button" type="submit">Send message</button>
+    <p class="answer" role="status"></p>
+  </form>
+</section>
+
+</main>
+
+<footer>
+  <p>Mrinmoy Das, developer</p>
+  <a href="#top">Back to the top</a>
+</footer>
+
+<script src="data/days.js"></script>
+<script src="data/name.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/bricks.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/main.js"></script>
+<script src="data/turn-1.js"></script>
+<script src="data/turn-2.js" async></script>
+</body>
+</html>

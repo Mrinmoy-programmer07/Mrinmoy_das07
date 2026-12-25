@@ -1,0 +1,4 @@
+* text=auto
+
+# made by scripts, so GitHub does not count them as code
+data/*.js linguist-generated

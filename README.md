@@ -1,0 +1,59 @@
+# Mrinmoy Das, developer
+
+My portfolio, built from bricks: one for every day I work.
+
+**Live: [MrinmoyAPI.vercel.app](https://mrinmoyapi.vercel.app)**
+
+[![The start of the site: my portrait in front of a wall of beige, dark and red bricks, with my name painted behind me](brand/preview.jpg)](https://mrinmoyapi.vercel.app)
+
+## What is on it
+
+- **Opening.** A red brick types LET'S BUILD like code. The words burst into a wall, I turn to the front and my name is painted behind me. One tap or scroll skips the words.
+- **What I do.** The same bricks build a website, an app and an online shop.
+- **My journey.** Every square is one real day on my GitHub. The red ones open a story.
+- **My projects.** The bricks turn around and show the next project.
+- **My skills.** One tower for each skill, one layer for each public project that uses it.
+- **Days without code.** Dark bricks with my hobbies on the back.
+- **Let's connect and Contact.** My profiles, and a form for your project.
+
+## How it is made
+
+Plain HTML, CSS and JavaScript with WebGL 2. No framework, no libraries, no build step.
+
+The text is normal HTML in front of the 3D wall. It can be read right away, and it is still there when a browser cannot show 3D. For visitors who have animations turned off, the page keeps still.
+
+## Run it
+
+Double-click `index.html`, or start a web server in this folder, for example with `npx serve`.
+
+## Change it
+
+All text is in `index.html`, and the bricks read it too:
+
+| In `index.html` | What it does |
+| --- | --- |
+| `data-day` on a story | the day that turns red in its year |
+| `data-level` on a skill | the number of layers of its tower |
+| an `<img>` | the picture the bricks turn into, or the logo on a big brick |
+| `action` on the form | where messages go: a `mailto:` address or the `https` address of a form service |
+
+- After changing a picture or a logo: `node tools/pictures.mjs`
+- For newer days from GitHub: `node tools/days.mjs Mrinmoy-programmer07`
+- The words LET'S BUILD and their timing are in `js/opening.js`.
+
+Every push to `main` updates the live site.
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `js/` | `gl.js` draws, `bricks.js` moves the bricks, `shapes.js` says what they build, `portrait.js` turns me to the front, `opening.js` types the first words, `main.js` brings it all together |
+| `data/` | the portrait, the painted name and my GitHub days |
+| `pictures/`, `logos/` | what the bricks show |
+| `brand/` | my logo, for dark and white backgrounds, with and without the name |
+| `font/` | the two fonts and their licenses |
+| `tools/` | two small scripts for updates |
+
+## Credits
+
+The name is written in [Water Brush](https://github.com/googlefonts/water-brush) by Robert E. Leuschke. The text font is based on [Mona Sans](https://github.com/github/mona-sans) by GitHub. Both are under the SIL Open Font License. The sources of the logos are in `logos/SOURCES.txt`, and the logos belong to their owners.

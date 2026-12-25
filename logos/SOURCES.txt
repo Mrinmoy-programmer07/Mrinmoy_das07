@@ -1,0 +1,12 @@
+Where the logos come from. All of these drawings are free to use (CC0).
+
+TypeScript, React, Next.js, Firebase    github.com/gilbarbara/logos
+Instagram, X, LinkedIn                  github.com/gilbarbara/logos
+Tailwind CSS, GSAP, Three.js, Rust      simpleicons.org
+
+The logos themselves belong to their owners. They are used here only to show the tools and to link to the profiles.
+The drawings are the originals. Each one stands on a full square in the colour of its brand, and the whole brick gets that colour.
+The official Rust logo is black, the brown of its brick is a free choice. In the Firebase logo the yellow part is white, because its brick is yellow.
+
+To add a logo: put an .svg like these in this folder (128 by 128, a full square in one colour with the logo on it),
+copy one <li> of the list "towers" or "social" in index.html, then run  node tools/pictures.mjs
