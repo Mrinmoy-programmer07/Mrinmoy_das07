@@ -292,7 +292,7 @@ function watch(box) {
   if ($(".tip", box)) return; const tip = document.createElement("p"); tip.className = "tip"; tip.ariaHidden = "true"; box.append(tip); let off = 0;
   const find = e => {
     const one = years.find(y => y.box === box), r = box.getBoundingClientRect(), far = k => Math.max(Math.abs(k.x - e.clientX + r.left), Math.abs(k.y - e.clientY + r.top)) / one.p, near = (one?.cells || []).filter(k => far(k) < (finger.matches ? 1.4 : .8)).sort((a, b) => far(a) - far(b));
-    return { one, day: near.find(k => k.story >= 0) || finger.matches && near.find(k => k.count) || near.find(k => far(k) <= .5) };
+    return { one, day: near.find(k => k.story >= 0 || finger.matches && k.count) || near.find(k => far(k) <= .5) };
   };
   const show = ({ day: k }) => { box.style.cursor = k?.story >= 0 ? "pointer" : "default"; tip.classList.toggle("on", !!k); if (!k) return; tip.textContent = `${k.count || "No"} contribution${k.count === 1 ? "" : "s"}, ${DATE.format(new Date(k.date))}`; const half = tip.offsetWidth / 2; tip.style.left = clamp(k.x, half, box.clientWidth - half) + "px"; tip.style.top = k.y + "px"; };
   box.addEventListener("click", e => { const found = find(e), { one, day } = found; if (day?.story >= 0) one.stories[day.story].open = !one.stories[day.story].open; if (finger.matches) { show(found); clearTimeout(off); off = setTimeout(() => tip.classList.remove("on"), 2600); } });
