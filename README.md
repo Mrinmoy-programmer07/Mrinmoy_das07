@@ -35,7 +35,7 @@ All text is in `index.html`, and the bricks read it too:
 | `data-day` on a story | the day that turns red in its year |
 | `data-level` on a skill | the number of layers of its tower |
 | an `<img>` | the picture the bricks turn into, or the logo on a big brick |
-| `action` on the form | where messages go: a `mailto:` address or the `https` address of a form service |
+| `formaction` on the form's button | where messages go: a `mailto:` address or the `https` address of a form service |
 
 - After changing a picture or a logo: `node tools/pictures.mjs`
 - For newer days from GitHub: `node tools/days.mjs Mrinmoy-programmer07`

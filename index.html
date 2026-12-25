@@ -216,13 +216,14 @@
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="me"></div>
 
-  <!-- mailto: opens the visitor's mail program with the message in it. With an https address in "action" (a form service, without enctype) it is sent right from here -->
-  <form class="write" action="mailto:mrinmoyddas1@gmail.com" method="post" enctype="text/plain">
+  <!-- The address for the messages stands on the button. mailto: opens the visitor's mail program with the message in it. With an https address (a form service, then without enctype) it is sent right from here.
+       It is not on the form itself, because browsers call a form with mailto: on an https page insecure -->
+  <form class="write" method="post" enctype="text/plain">
     <h2 id="contact-title">The next brick is for your project</h2>
     <label>Your name <input name="name" autocomplete="name" required></label>
     <label>Your email <input name="email" type="email" autocomplete="email" required></label>
     <label>What do you want to build? <textarea name="message" rows="4" required></textarea></label>
-    <button class="button" type="submit">Send message</button>
+    <button class="button" type="submit" formaction="mailto:mrinmoyddas1@gmail.com">Send message</button>
     <p class="answer" role="status"></p>
   </form>
 </section>

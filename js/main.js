@@ -23,7 +23,7 @@ const form = $(".write"), answer = $(".answer"); let onSent = () => {}; form.noV
 form.addEventListener("submit", async e => {
   e.preventDefault(); const fields = $$("input, textarea", form), wrong = fields.filter(f => !f.checkValidity()); fields.forEach(f => f.setAttribute("aria-invalid", wrong.includes(f)));
   if (wrong.length) { answer.textContent = wrong[0].type === "email" && wrong[0].value ? "Please check your email address." : "Please fill in the fields with a red border."; wrong[0].focus(); return; }
-  const to = form.getAttribute("action"), { name, email, message } = Object.fromEntries(new FormData(form)), button = $("button", form);
+  const button = $("button", form), to = button.getAttribute("formaction"), { name, email, message } = Object.fromEntries(new FormData(form));
   if (to.startsWith("mailto:")) {
     const mail = document.createElement("a"), text = `${message}\n\n${name}\n${email}`.replace(/\r?\n/g, "\r\n"); mail.textContent = to.slice(7); mail.href = `${to}?subject=${encodeURIComponent("A project for you, from " + name)}&body=${encodeURIComponent(text)}`;
     answer.replaceChildren("Now press send in your mail program. Nothing opened? Write to ", mail, "."); mail.click(); onSent();
