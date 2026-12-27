@@ -56,6 +56,23 @@ form.addEventListener("submit", async e => {
 });
 form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
 
+/* ---------- a photo comes forward, large ---------- */
+const large = $(".large"), photos = $$(".photo"), front = document.createElement("img"), GLIDE = "cubic-bezier(.23, 1, .32, 1)"; let place = 0, onLarge = () => {}; large.prepend(front);
+function bring(i, side = 0) {
+  place = (i + photos.length) % photos.length; const small = $("img", photos[place]), big = new Image(), mine = place; front.src = small.src; front.alt = small.alt; big.src = photos[place].href; big.decode().then(() => { if (place === mine) front.src = big.src; }).catch(() => {});          // the small one is there at once, the large one takes its place as soon as it has arrived
+  if (side && !calm) front.animate([{ opacity: 0, transform: `translateX(${side * 44}px)` }, { opacity: 1, transform: "none" }], { duration: 260, easing: GLIDE });
+}
+// from its place in the wall to the front, and back
+const inWall = () => { const a = photos[place].getBoundingClientRect(), b = front.getBoundingClientRect(); return { transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width}, ${a.height / b.height})` }; };
+photos.forEach((a, i) => a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !large.showModal) return; e.preventDefault(); bring(i); large.showModal(); onLarge(); if (!calm) front.animate([inWall(), { transform: "none" }], { duration: 460, easing: GLIDE }); }));
+async function putBack() { if (!large.open || large.matches(".leaves")) return; if (!calm) { large.classList.add("leaves"); await front.animate([{ transform: "none" }, inWall()], { duration: 260, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }).finished.catch(() => {}); } large.close(); }
+large.addEventListener("close", () => { large.classList.remove("leaves"); front.getAnimations().forEach(a => a.cancel()); photos[place].focus({ preventScroll: true }); });
+large.addEventListener("cancel", e => { e.preventDefault(); putBack(); }); large.addEventListener("wheel", e => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false });
+large.addEventListener("keydown", e => { const side = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (side) { e.preventDefault(); bring(place + side, side); } });
+$$("button", large).forEach((b, i) => b.addEventListener("click", () => i === 1 ? putBack() : bring(place + i - 1, i - 1)));
+{ let from = null; large.addEventListener("pointerdown", e => { from = e.isPrimary && !e.target.closest("button") ? e : null; }); large.addEventListener("pointercancel", () => { from = null; });
+  large.addEventListener("pointerup", e => { if (!from || !e.isPrimary) return; const by = e.clientX - from.clientX, up = e.clientY - from.clientY; from = null; if (Math.abs(by) > 45 && Math.abs(by) > Math.abs(up)) bring(place - Math.sign(by), -Math.sign(by)); else if (Math.hypot(by, up) < 12) putBack(); }); }          // a finger that slides to the side brings the next photo, a tap closes
+
 if (!window.Wall.gl) return;
 
 /* ====================================================================================================================
@@ -63,7 +80,7 @@ if (!window.Wall.gl) return;
    ==================================================================================================================== */
 const { gl, canvas, view, texture, Anchor, Form, Pool, Portrait, Opening, DAYS_COLOR, REAL_COLOR, random } = window.Wall, N = window.NAME; if (!Opening) root.classList.remove("speaks");
 const SPLIT = .668, SHAPE = N.h / N.w, PATH = N.path.flat(), WRITTEN = N.end, LIFT = [2, 5, 8, 12, 18];          // SPLIT: where the first word ends. LIFT: how far a day stands out
-let W = 1, H = 1, M = 0, S = 1, P = 36, narrow = false, quality = 1, sticky = [], held = false, hero, last, pools = {}, lamps = [], tilting = [], what = [], shots = [], tiles = [], years = [], marks = [], parts = [];
+let W = 1, H = 1, M = 0, S = 1, P = 36, narrow = false, quality = 1, sticky = [], held = false, hero, last, pools = {}, lamps = [], tilting = [], what = [], shots = [], years = [], marks = [], parts = [];
 let fine = 0, now = 0, scroll = 0, clock = -.35, hurry = 1, shown = 0, key = calm ? 1 : .75, wake = 0, want = 1, edge, flow, mouse = null, lean = [0, 0], leanTo = [0, 0], waves = [], sent = 0;
 const wideRows = () => W / hero.h >= .95;
 
@@ -139,16 +156,19 @@ function layout() {
   if (narrow) shots.forEach((f, i) => { pools["shot" + i] = new Pool([f]); }); else { pools.shots = new Pool(shots); const wide = Math.min(screen.clientWidth, screen.clientHeight * .80 * 16 / 9); $(".frame").style.cssText = `width: ${wide}px; height: ${wide * 9 / 16}px; margin-top: ${H * .02}px`; }
 
   // my skills: one tower for each, with its logo on top
-  const face = f => { for (const a of f.anchors) a.yaw = Math.atan2(W / 2 - a.x, view.depth); }, sign = i => { const k = logoAt(i); k.pic += jobs.length + $$(".tile").length; return k; };          // face: every logo looks at the visitor
+  const face = f => { for (const a of f.anchors) a.yaw = Math.atan2(W / 2 - a.x, view.depth); }, sign = i => { const k = logoAt(i); k.pic += FIRST_LOGO; return k; };          // face: every logo looks at the visitor
   const list = $$(".towers li"), tower = list[0].getBoundingClientRect(), high = Math.max(...list.map(l => +l.dataset.level)), { layer, logo } = window.Wall.TOWER, tp = Math.min(tower.width / (narrow ? 4.7 : 5.4), (tower.height - 96) / (high * layer + logo + 1.1)), skills = new Form({
     anchors: list.map(l => new Anchor(l, { x: .5, y: 1, dy: -76, z: tp * 3.2 })), cells: list.flatMap((l, i) => window.Wall.tower(+l.dataset.level, tp, i, sign(i))), yaw: -.44, pitch: -.17, bump: tp * .5, reach: tp * 1.3,
     asleep: () => ({ y: -tp * .5, w: 1, h: 1, d: 1 }), awake: (cell, t) => calm || t > skills.since + cell.o * 1.0 + cell.a * .05 }); skills.since = Infinity; face(skills); pools.skills = new Pool([skills]); tilting.push({ form: skills, yaw: skills.yaw, pitch: skills.pitch, more: 1.6, seen: () => skills.anchors[0].y - H * .75 });
 
-  // my days off: dark bricks with a picture on the back
-  const seen = tiles; tiles = $$(".tile").map((button, i) => ({ button, on: seen[i]?.on || false, t: -99, from: [0, 0] })); const image = $("img", tiles[0].button).getBoundingClientRect();
-  const hobbies = new Form({ anchors: tiles.map(t => new Anchor($("img", t.button))), cells: tiles.flatMap((t, a) => window.Wall.picture(20, 15, image.width, image.height, jobs.length + a, { a })), bump: 7, reach: 46,
-    asleep: cell => ({ pic: -1, c: (cell.i * 5 + cell.j * 11 + cell.a) % 13 < 11 ? DAYS_COLOR[0] : rgbMix(DAYS_COLOR[0], DAYS_COLOR[1], .5), w: cell.w * .86, h: cell.h * .86, round: 2.6, z: 3 - cell.d / 2, seat: 1 }),
-    awake: (cell, t) => { const k = tiles[cell.a], passed = t > k.t + Math.hypot(cell.x - k.from[0], cell.y - k.from[1]) / 620; return passed === k.on; } }); pools.hobbies = new Pool([hobbies]);
+  // my days off: dark bricks. Every hobby is a shape for the same bricks, a brick keeps its place in all of them and only turns around
+  const room = show.getBoundingClientRect(), boxes = photos.map(p => p.getBoundingClientRect()), row = boxes.filter(q => Math.abs(q.top - boxes[0].top) < 2).length, lines = Math.ceil(boxes.length / row), bw = boxes[0].width < 150 ? 8 : 12, bh = Math.round(bw * 4 / 3), wave = x => (x / room.width + .5) * .92;
+  const deep = boxes[0].width / bw * .45, less = 1 - deep / view.depth, hold = () => [new Anchor(show, { z: deep })], settle = k => ({ ...k, x: k.x * less, y: k.y * less, z: k.z - deep, w: k.w * less, h: k.h * less });          // the front of a brick is a little closer to the visitor and so looks bigger. This keeps the wall exactly as wide as the text above it
+  const six = boxes.flatMap((q, n) => { const img = $("img", photos[n]), keep = Math.min(1, q.width / q.height / (img.width ? img.getAttribute("width") / img.getAttribute("height") : .75)); return window.Wall.picture(bw, bh, q.width, q.height, PROJECTS + (n >> 1)).map(k => ({ ...k, x: k.x + q.left + q.width / 2 - room.left - room.width / 2, y: k.y + q.top + q.height / 2 - room.top - room.height / 2, cut: [(n % 2 + (1 - keep) / 2 + k.cut[0] * keep) / 2, k.cut[1], k.cut[2] * keep / 2, k.cut[3]], photo: n })).map(k => ({ ...k, o: wave(k.x) + k.j / bh * .08 })); });
+  const long = LONG.map((img, n) => { const all = row * bw, high = lines * bh, w = room.width / all, h = room.height / high, part = Math.min(1, room.width / room.height / (img.getAttribute("width") / img.getAttribute("height"))), from = parseFloat(getComputedStyle(img).objectPosition) / 100 * (1 - part);
+    return six.map(k => { const i = k.photo % row * bw + k.i, j = Math.floor(k.photo / row) * bh + k.j, u = from + i / all * part, half = u + part / all / 2 < .5 ? 0 : 1; return { ...k, x: (i + .5) * w - room.width / 2, y: (j + .5) * h - room.height / 2, w: w + .3, h: h + .3, pic: FIRST_LONG + n * 2 + half, cut: [u * 2 - half, j / high, part / all * 2, 1 / high], photo: -1 }; }); });
+  const off = new Form({ anchors: hold(), cells: six.map(settle), bump: 7, reach: 46, spread: 1.05, asleep: cell => ({ pic: -1, c: (cell.i * 5 + cell.j * 11 + cell.photo) % 13 < 11 ? DAYS_COLOR[0] : rgbMix(DAYS_COLOR[0], DAYS_COLOR[1], .5), w: cell.w * .86, h: cell.h * .86, round: 2.6, z: 3 - cell.d / 2 - deep, seat: 1 }), awake: (cell, t) => calm && packed || t > off.since + cell.o * 1.25 }); off.since = Infinity;
+  pools.hobbies = new Pool([off, ...long.map(cells => new Form({ anchors: hold(), cells: cells.map(settle), bump: 7, reach: 46, spread: 1.05 }))], hobby);
 
   // connect: one single brick for every profile, it falls into its place
   const doors = $$(".social a"), door = doors[0].getBoundingClientRect(), dp = Math.min(door.width / (narrow ? 1.5 : 1.75), (door.height - 74) / 1.5), social = new Form({
@@ -167,9 +187,9 @@ function layout() {
   const mk = me.height / 1000; last.man = [me.left + me.width / 2 - 585 * mk, me.bottom + scrollY - Portrait.h * mk * .955, Portrait.w * mk, Portrait.h * mk]; last.scale = mk / .768; last.foot = narrow ? me.bottom + scrollY + 30 : last.top + last.h + 260;
 
   // the lamps: every part of the wall that should be seen has one
-  marks = years.map(o => new Anchor(o.box)).concat(new Anchor($(".towers"), { y: .55 }), new Anchor($(".tiles"), { y: .42 }), new Anchor($(".social"), { y: .4 }));
+  marks = years.map(o => new Anchor(o.box)).concat(new Anchor($(".towers"), { y: .55 }), new Anchor(show), new Anchor($(".social"), { y: .4 }));
   const at = (a, kx = .7, ky = .62) => () => [a.x, a.y, Math.max(a.w * kx, 240), Math.max(Math.min(a.h, H) * ky, 220)];
-  lamps = [() => [hero.man[0] + hero.man[2] * .5 - 60 * S, hero.man[1] + hero.man[3] * .22, 600 * S, 430 * S], ...(narrow ? build.map(f => at(f.anchors[0], .9, .8)) : [at(build[0].anchors[0], .55, .52)]), ...years.map((_, i) => at(marks[i], .62, 1.5)), ...(narrow ? shots.map(f => at(f.anchors[0], .9, 1.1)) : [at(shots[0].anchors[0], .62, .5)]), at(marks[years.length], .62, .7), at(marks[years.length + 1], .7, narrow ? .5 : .95), at(marks[years.length + 2], .75, 1.1), () => [last.man[0] + last.man[2] * .45, last.man[1] + last.man[3] * .24, narrow ? W : 720 * S, 520 * S]]; measure(); quiet = 0;
+  lamps = [() => [hero.man[0] + hero.man[2] * .5 - 60 * S, hero.man[1] + hero.man[3] * .22, 600 * S, 430 * S], ...(narrow ? build.map(f => at(f.anchors[0], .9, .8)) : [at(build[0].anchors[0], .55, .52)]), ...years.map((_, i) => at(marks[i], .62, 1.5)), ...(narrow ? shots.map(f => at(f.anchors[0], .9, 1.1)) : [at(shots[0].anchors[0], .62, .5)]), at(marks[years.length], .62, .7), at(marks[years.length + 1], .78, lines > 1 ? .8 : 1.5), at(marks[years.length + 2], .75, 1.1), () => [last.man[0] + last.man[2] * .45, last.man[1] + last.man[3] * .24, narrow ? W : 720 * S, 520 * S]]; measure(); quiet = 0;
 }
 function measure() { parts = $$("section, article").map(e => { const r = e.getBoundingClientRect(); return { e, top: r.top + scrollY, h: r.height }; }); }          // where every part of the page is, to find the place again after the phone was turned
 // an open story pushes everything below it down. The bricks go along in the same moment
@@ -181,6 +201,17 @@ function moveAlong(by) {
 // Every logo fills its own square with the colour of its brand, and its brick gets that colour on all sides
 const LOGOS = ".towers img, .social img", logoAt = i => ({ pic: Math.floor(i / 6), cut: [i % 3 * .28125, i % 6 < 3 ? 0 : .5, .28125, .5] });
 const rgbMix = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+// the pictures of the bricks: one for every project, then two photos in each, then two halves for every long picture, then the logos
+const PROJECTS = $$(".projects article").length, LONG = $$(".show figure > img"), FIRST_LONG = PROJECTS + Math.ceil(photos.length / 2), FIRST_LOGO = FIRST_LONG + LONG.length * 2;
+/* My days off. All hobbies share one wall, so each of them gets the same room. The wall goes on to the next one by itself, until somebody chooses. A mouse or an open photo holds it */
+const show = $(".show"), figures = $$("figure", show), picks = $$(".picks button"), STAY = 6.5; let hobby = 0, chosen = calm, over = false, nextAt = Infinity, packed = false;
+function turnTo(i) { hobby = i; nextAt = now + STAY; quiet = 0; figures.forEach((f, k) => f.classList.toggle("on", k === i)); picks.forEach((b, k) => b.setAttribute("aria-pressed", k === i)); pools.hobbies.go(i, now); }
+function daysOff() {
+  const wall = pools.hobbies.forms[0], a = wall.anchors[0]; if (wall.since === Infinity) { if (packed && a.y < scroll + H * .92) { wall.since = now; nextAt = now + STAY + 1; } return; }
+  if (chosen) return; if (over || large.open || a.y < scroll || a.y > scroll + H) nextAt = Math.max(nextAt, now + 2.5); else if (now > nextAt) turnTo((hobby + 1) % figures.length);
+}
+// a photo under the mouse comes out of the wall
+function lift(i, on) { const f = pools.hobbies?.forms[0]; if (!f) return; f.cells.forEach((k, j) => { if (k.photo === i) f.more[j] = on ? 13 : 0; }); quiet = 0; }
 // a day with an open story comes out of its wall
 function raise(one) { one.cells.forEach((k, i) => { one.form.more[i] = k.story >= 0 && one.stories[k.story].open ? one.p * 1.5 : 0; }); }
 
@@ -192,10 +223,9 @@ function follow() {
   if (!narrow) { let shot = 0; shots.forEach((f, i) => { if (f.trigger < reach(.66)) shot = i; }); if (shots[0].since < now - .2 || shot) { shots[0].since = Math.min(shots[0].since, now); pools.shots.go(shot, now); } }
   const t = pools.skills.forms[0], b = t.anchors[0]; if (t.since === Infinity && b.y - b.h * .35 < reach(.96)) t.since = now;
   const s = pools.social.forms[0]; if (s.since === Infinity && s.anchors[0].y < reach(.88)) s.since = now;
-  if (!tiles.touched && tiles[0].button.getBoundingClientRect().top < H * .55) { tiles.touched = true; turnTile(tiles[0], true, [-120, -90]); }                       // the first one shows how it works
+  daysOff();
   if (last.form.since === Infinity && last.top < reach(.7)) last.form.since = now;
 }
-function turnTile(tile, on = !tile.on, from = [0, 0]) { tile.on = on; tile.t = now; tile.from = from; tile.button.setAttribute("aria-pressed", on); }
 
 /* ---------- one moment ---------- */
 const brush = t => { let i = PATH.findIndex(p => p[2] > t); return i < 0 ? 1 : i ? mix(PATH[i - 1][0], PATH[i][0], (t - PATH[i - 1][2]) / Math.max(1e-6, PATH[i][2] - PATH[i - 1][2])) : PATH[0][0]; };   // how far to the right the brush is
@@ -267,23 +297,25 @@ const without3D = () => { root.classList.add("plain"); root.classList.remove("sp
 async function loadPictures(turnIsOver) {
   const file = location.protocol === "file:", name = i => i.getAttribute("src").split("/").pop(), url = i => file ? window.PICTURES?.[name(i)] : i.src, sheet = color => { const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = 1280; c.height = 720; g.fillStyle = color; g.fillRect(0, 0, 1280, 720); return g; };
   if (file) await new Promise(r => { const s = document.createElement("script"); s.src = "data/pictures.js"; s.onload = s.onerror = r; document.head.append(s); });
-  const files = await Promise.all($$(".shot img, .tile img").map(i => fetch(url(i)).then(r => r.ok ? r.blob() : null).catch(() => null))); await turnIsOver;
-  const big = await Promise.all(files.map(f => Portrait.open(f, { resizeWidth: 1280, resizeHeight: 720, resizeQuality: "high" }).then(b => { if (b.width === 1280 && b.height === 720) return b; const g = sheet("#000"); g.drawImage(b, 0, 0, 1280, 720); return g.canvas; }).catch(() => sheet("#4a3c2e").canvas)));
+  const files = await Promise.all([...$$(".shot img"), ...photos.map(a => $("img", a)), ...LONG].map(i => fetch(url(i)).then(r => r.ok ? r.blob() : null).catch(() => null))); await turnIsOver;
+  const big = await Promise.all(files.slice(0, PROJECTS).map(f => Portrait.open(f, { resizeWidth: 1280, resizeHeight: 720, resizeQuality: "high" }).then(b => { if (b.width === 1280 && b.height === 720) return b; const g = sheet("#000"); g.drawImage(b, 0, 0, 1280, 720); return g.canvas; }).catch(() => sheet("#4a3c2e").canvas)));
+  const mine = Array.from({ length: FIRST_LOGO - PROJECTS }, () => sheet("#4a3c2e")); await Promise.all(files.slice(PROJECTS).map(async (f, i) => {
+    const b = await Portrait.open(f).catch(() => null), n = i - photos.length, at = FIRST_LONG - PROJECTS + n * 2; if (!b) return; if (n < 0) mine[i >> 1].drawImage(b, i % 2 * 640, 0, 640, 720); else for (const half of [0, 1]) mine[at + half].drawImage(b, half * b.width / 2, 0, b.width / 2, b.height, 0, 0, 1280, 720); b.close(); }));
   const logos = await Promise.all($$(LOGOS).map(async i => { const p = new Image(); p.src = url(i) || ""; await p.decode().catch(() => {}); return p; })), sheets = Array.from({ length: Math.ceil(logos.length / 6) }, () => sheet(window.Wall.TOWER.tile));
   logos.forEach((p, i) => { const { pic, cut: [x, y, w, h] } = logoAt(i); if (p.naturalWidth) sheets[pic].drawImage(p, x * 1280, y * 720, w * 1280, h * 720); });
-  await window.Wall.setPictures([...big, ...sheets.map(g => g.canvas)]); quiet = 0; loaded = true;
+  await window.Wall.setPictures([...big, ...mine.map(g => g.canvas), ...sheets.map(g => g.canvas)]); quiet = 0; loaded = packed = true;
 }
 
 // the window has another size, or the phone was turned. The wall is always as high as the window without the bars of the browser, so nothing changes when they slide away.
 // What was in the middle of the window stays there, as far as the browser has not already taken care of it
 function changed() {
-  const mid = scroll + H / 2, was = parts.filter(p => p.top <= mid && p.top + p.h > mid).pop(), once = () => [...shots, pools.skills.forms[0], pools.social.forms[0], last.form, ...years], since = once().map(o => o.since);
+  const mid = scroll + H / 2, was = parts.filter(p => p.top <= mid && p.top + p.h > mid).pop(), once = () => [...shots, pools.skills.forms[0], pools.hobbies.forms[0], pools.social.forms[0], last.form, ...years], since = once().map(o => o.since);
   layout(); once().forEach((o, i) => { o.since = since[i] ?? Infinity; }); if (!was) return; const r = was.e.getBoundingClientRect(); if (r.top > H / 2 || r.bottom < H / 2) scrollBy({ top: r.top + (mid - was.top) / was.h * r.height - H / 2, behavior: "instant" });
 }
 addEventListener("scroll", () => { quiet = 0; }, { passive: true }); addEventListener("keydown", () => Opening?.skip());
 addEventListener("pointermove", e => { quiet = 0; if (calm) return; mouse = { x: e.clientX, y: e.clientY }; if (e.pointerType === "mouse") leanTo = [e.clientX / W * 2 - 1, e.clientY / H * 2 - 1]; }, { passive: true });
 const away = () => { leanTo = [0, 0]; mouse = null; quiet = 0; }; root.addEventListener("pointerleave", away); addEventListener("pointercancel", away); addEventListener("pointerup", e => { if (e.pointerType !== "mouse") away(); });
-addEventListener("pointerdown", e => { quiet = 0; if (calm || e.target.closest("a, button, input, textarea, summary")) return; if (scroll < hero.h * .5 && clock < WRITTEN) { hurry = 7; Opening?.skip(); } waves.push({ x: e.clientX, y: e.clientY + scrollY, t: now, power: 330 * S }); });       // one tap ends the words and finishes the name, and a wave runs through the bricks
+addEventListener("pointerdown", e => { quiet = 0; if (calm || e.target.closest("a, button, input, textarea, summary, dialog")) return; if (scroll < hero.h * .5 && clock < WRITTEN) { hurry = 7; Opening?.skip(); } waves.push({ x: e.clientX, y: e.clientY + scrollY, t: now, power: 330 * S }); });       // one tap ends the words and finishes the name, and a wave runs through the bricks
 
 for (const d of $$(".days details")) d.addEventListener("toggle", () => { quiet = 0; years.forEach(raise); });
 // the number and the date of a day. With a mouse for the square under it, with a finger for the nearest day with work, because the squares are small there. A red day also opens its story
@@ -300,7 +332,9 @@ function watch(box) {
 }
 $$(".graph").forEach(watch);
 onDays = () => { if (!hero) return; $$(".graph").forEach(watch); if ($$(".year").length !== years.length || !years.every(one => one.renew())) changed(); quiet = 0; };
-$$(".tile").forEach((button, i) => button.addEventListener("click", e => { const r = $("img", button).getBoundingClientRect(); tiles.touched = true; quiet = 0; turnTile(tiles[i], !tiles[i].on, e.detail ? [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] : [0, 0]); }));
+picks.forEach((b, i) => b.addEventListener("click", () => { chosen = true; if (pools.hobbies) turnTo(i); })); onLarge = () => { chosen = true; };
+for (const e of [show, $(".picks")]) { e.addEventListener("pointerenter", e => { over = e.pointerType === "mouse"; }); e.addEventListener("pointerleave", () => { over = false; }); e.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) chosen = true; }); }
+photos.forEach((a, i) => { for (const on of ["pointerenter", "focus"]) a.addEventListener(on, () => lift(i, a.matches(":hover, :focus-visible"))); for (const off of ["pointerleave", "blur"]) a.addEventListener(off, () => lift(i, false)); });
 // a click on a picture opens the website of that project, and a logo turns around once when the mouse comes to it
 const jobs = $$(".projects article"), visit = i => $(".links a", jobs[i]).click(); $(".frame").addEventListener("click", () => visit(pools.shots.goal)); jobs.forEach((a, i) => $(".shot", a).addEventListener("click", () => visit(i)));
 const spin = (p, i) => { if (calm || !p) return; p.turns[p.forms[0].cells.findIndex(k => k.a === i && k.pic >= 0)] += 2; quiet = 0; };

@@ -194,12 +194,37 @@
 
 <section class="hobbies" id="hobbies" aria-labelledby="hobbies-title">
   <h2 id="hobbies-title">Days without code</h2>
-  <p class="lead">The dark squares are my days off. Turn them over to see what I do then.</p>
-  <div class="tiles">
-    <button class="tile" type="button" aria-pressed="false"><img src="pictures/riding.webp" width="960" height="720" alt="" loading="lazy"><span>Riding my motorbike</span></button>
-    <button class="tile" type="button" aria-pressed="false"><img src="pictures/drawing.webp" width="960" height="720" alt="" loading="lazy"><span>Drawing</span></button>
-    <button class="tile" type="button" aria-pressed="false"><img src="pictures/football.webp" width="960" height="720" alt="" loading="lazy"><span>Playing football</span></button>
+  <p class="lead">The dark squares are my days off. This is what I do then.</p>
+  <!-- One wall for all hobbies: every button turns the bricks to its figure, in the same order -->
+  <div class="picks" role="group" aria-label="What to show">
+    <button type="button" aria-pressed="true">Riding my motorbike</button>
+    <button type="button" aria-pressed="false">Drawing</button>
+    <button type="button" aria-pressed="false">Playing football</button>
   </div>
+  <div class="show">
+    <figure class="on">
+      <figcaption>Riding my motorbike</figcaption>
+      <div class="photos">
+        <a class="photo" href="pictures/bike-1-large.webp"><img src="pictures/bike-1.webp" width="540" height="720" alt="Sitting on my white and black motorbike at night, in a black helmet and a black and red jacket" loading="lazy"></a>
+        <a class="photo" href="pictures/bike-2-large.webp"><img src="pictures/bike-2.webp" width="540" height="720" alt="Leaning on my motorbike at a lake in the daytime, in a light blue shirt" loading="lazy"></a>
+        <a class="photo" href="pictures/bike-3-large.webp"><img src="pictures/bike-3.webp" width="540" height="720" alt="Leaning on a black motorbike in the evening, in a brown leather jacket" loading="lazy"></a>
+        <a class="photo" href="pictures/bike-4-large.webp"><img src="pictures/bike-4.webp" width="540" height="720" alt="Black and white photo from behind: standing next to my motorbike on a quiet street" loading="lazy"></a>
+        <a class="photo" href="pictures/bike-5-large.webp"><img src="pictures/bike-5.webp" width="540" height="720" alt="Sitting sideways on my motorbike at night, looking down, with the helmet behind me" loading="lazy"></a>
+        <a class="photo" href="pictures/bike-6-large.webp"><img src="pictures/bike-6.webp" width="540" height="720" alt="On a black motorbike at a petrol station at night, in a black helmet and a light blue hoodie" loading="lazy"></a>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Drawing</figcaption>
+      <img src="pictures/drawing.webp" width="2560" height="570" alt="A long sheet of paper with sketches: mountains, a helmet, a motorbike, a football, a cup of coffee and a brick. A red pencil is still drawing" loading="lazy">
+    </figure>
+    <figure>
+      <figcaption>Playing football</figcaption>
+      <img src="pictures/football.webp" width="2560" height="570" alt="A football pitch in the evening, with a red boot and a ball in front of the goal" loading="lazy">
+    </figure>
+  </div>
+  <dialog class="large" aria-label="Photo">
+    <div class="turn"><button type="button">Previous</button><button type="button">Close</button><button type="button">Next</button></div>
+  </dialog>
 </section>
 
 <section class="connect" id="connect" aria-labelledby="connect-title">

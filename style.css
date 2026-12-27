@@ -36,7 +36,7 @@ h3 { font-size: clamp(27px, 2.5vw, 38px); font-weight: 720; font-stretch: 112%; 
 .lead { margin-top: 18px; max-width: 34em; color: var(--sand); font-size: clamp(18px, 1.45vw, 21px); text-wrap: pretty }
 
 :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; border-radius: 4px }
-summary, .tile, .button, .write :is(input, textarea) { scroll-margin-block: 96px 28px }          /* never hidden under the top line */
+summary, .picks button, .photo, .button, .write :is(input, textarea) { scroll-margin-block: 96px 28px }          /* never hidden under the top line */
 .skip { position: fixed; left: 12px; top: -80px; z-index: 9; padding: 10px 16px; background: var(--paper); color: var(--night); border-radius: 6px }
 .skip:focus { top: 12px }
 
@@ -46,7 +46,7 @@ summary, .tile, .button, .write :is(input, textarea) { scroll-margin-block: 96px
 /* fingers: an answer to every touch, no waiting for a second tap, and no text gets marked by a long press on a button */
 a, button, summary, input, textarea, .shot, .frame, .graph { touch-action: manipulation }
 button, summary, .button, .shot, .frame { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-:is(.menu, .tile, summary, .top a, .links a, .social a, footer a):active { opacity: .65 }
+:is(.menu, .picks button, .turn button, summary, .top a, .links a, .social a, footer a):active { opacity: .65 }
 
 /* ---------- top line ---------- */
 .top { position: fixed; inset: 0 0 auto; z-index: 5; height: var(--bar); padding-inline: var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 16px; font-weight: 560 }
@@ -118,10 +118,31 @@ details p { color: var(--sand); max-width: 30em }
 
 /* ---------- hobbies ---------- */
 .hobbies { padding-block: 14vh }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 40px); margin-top: 6vh }
-.tile { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 620; text-align: left; cursor: pointer }
-.tile img { width: 100%; aspect-ratio: 4 / 3; opacity: 0 }
-.tile span { display: block; padding-top: 16px }
+.picks { display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 3.2vw, 52px); margin-top: 5vh }
+.picks button { padding: 12px 0 13px; border: 0; background: none; color: var(--sand); font: inherit; font-size: clamp(18px, 1.55vw, 23px); font-weight: 660; cursor: pointer; transition: color .2s }
+.picks button::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 3px; background: #4c3b30; transition: background-color .2s }
+.picks [aria-pressed=true] { color: var(--paper) }
+.picks [aria-pressed=true]::before { background: var(--red) }
+/* the hobbies lie on top of each other and share one wall. Its shape is the shape of six upright photos in a row, on an upright phone of three by two */
+.show { position: relative; aspect-ratio: 9 / 2; margin-top: 14px }
+.show figure { position: absolute; inset: 0; margin: 0; visibility: hidden }
+.show .on { visibility: visible }
+.show figcaption { display: none }
+.show img { width: 100%; height: 100%; object-fit: cover; opacity: 0 }          /* object-position says which part of a long picture a phone shows */
+.photos { height: 100%; display: grid; grid: minmax(0, 1fr) / repeat(6, minmax(0, 1fr)); gap: 8px }
+.photo { min-height: 0; cursor: zoom-in; -webkit-touch-callout: none }
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) { .show { aspect-ratio: 9 / 8 } .photos { grid: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 6px } }
+
+/* a photo comes forward, large */
+.large { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; touch-action: pinch-zoom }
+.large[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 14px; padding: max(18px, env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px)) }
+.large::backdrop { background: #0e0c0bfa }
+.large img { --high: calc(100vh - 118px); width: min(100%, var(--high) * .75); height: auto; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 4px; -webkit-user-select: none; user-select: none }
+@supports (height: 100dvh) { .large img { --high: calc(100dvh - 118px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) } }
+.turn { display: flex; gap: 10px }
+.turn button { min-width: 96px; padding: 11px 16px 12px; border: 0; border-radius: 7px; background: var(--clay-2); color: var(--paper); font: inherit; font-size: 17px; font-weight: 640; cursor: pointer; transition: background-color .2s }
+@media (prefers-reduced-motion: no-preference) { .large[open]::backdrop { animation: dim .3s ease-out } .large.leaves::backdrop { opacity: 0; transition: opacity .24s ease-out } }
+@keyframes dim { from { opacity: 0 } }
 
 /* ---------- connect ---------- */
 .connect { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 4vw; align-items: center; padding-block: 6vh 18vh }
@@ -150,7 +171,8 @@ footer a { padding: 10px 0; pointer-events: auto }
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover { background: #ff5437 }
-  .top nav a:hover, footer a:hover, summary:hover { color: var(--paper) }
+  .top nav a:hover, footer a:hover, summary:hover, .picks button:hover { color: var(--paper) }
+  .turn button:hover { background: #3b3129 }
   .social a[href]:hover span { text-decoration-color: var(--red) }
 }
 
@@ -186,9 +208,10 @@ footer a { padding: 10px 0; pointer-events: auto }
   .graph { aspect-ratio: 27 / 16.4 }
   .days { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) }
 
+  .picks { margin-top: 26px }
+  .picks button { padding-block: 8px 9px }
   .towers { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 26px }
   .towers li { height: 300px }
-  .tiles { grid-template-columns: 1fr }
 
   .connect { display: block; padding-block: 40px 90px }
   .social { margin: 20px calc(var(--edge) * -.5) 0 }
@@ -200,7 +223,6 @@ footer a { padding: 10px 0; pointer-events: auto }
   .write { position: relative; inset: auto !important; width: auto !important; height: auto !important; padding-top: 30px }
   footer { margin-top: 0; padding-top: 12px; background: none }
 }
-@media (min-width: 480px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 @media (min-width: 720px) { .towers { grid-template-columns: repeat(8, minmax(0, 1fr)) } }
 @media (min-width: 560px) and (max-height: 480px) { .graph { aspect-ratio: 53.6 / 8.2 } }          /* one row for a year, two would be higher than the window */
 @media (max-height: 480px) { .hello { gap: 4px } .hello .button { margin-top: 8px } .menu[aria-expanded=true] + nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px } }
@@ -224,7 +246,14 @@ footer a { padding: 10px 0; pointer-events: auto }
 .plain :is(.what, .projects) h2 { margin-bottom: 40px }
 .plain .what article, .plain .projects article { min-height: 0; padding-bottom: 60px }
 .plain .projects .shot { display: block; max-width: 900px; margin-bottom: 24px }
-.plain .projects .shot img, .plain .tile img { opacity: 1 }
+.plain .projects .shot img, .plain .show img { opacity: 1 }
+.plain .picks { display: none }
+.plain .show { aspect-ratio: auto }
+.plain .show figure { position: static; visibility: visible; margin-top: 34px }
+.plain .show figcaption { display: block; padding-bottom: 12px; font-weight: 660 }
+.plain .show img { height: auto }
+.plain .photos { height: auto }
+.plain .photo { display: block }
 .plain .connect { display: block }
 .plain :is(.towers, .social) { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 34px 20px; margin: 4vh 0 0 }
 .plain :is(.towers li, .social a) { height: auto; padding: 0; align-items: flex-start }

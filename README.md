@@ -13,7 +13,7 @@ My portfolio, built from bricks: one for every day I work.
 - **My journey.** Every square is one real day on my GitHub, and it updates itself. The lighter it is, the more I did. The red ones open a story.
 - **My projects.** The bricks turn around and show the next project.
 - **My skills.** One tower for each skill, one layer for each public project that uses it.
-- **Days without code.** Dark bricks with my hobbies on the back.
+- **Days without code.** One wall for three hobbies. The bricks turn in a wave to the next one, by themselves or with a tap on its name. A tap on a photo brings it forward, large.
 - **Let's connect and Contact.** My profiles, and a form for your project.
 
 ## How it is made
@@ -35,6 +35,8 @@ All text is in `index.html`, and the bricks read it too:
 | `data-day` on a story | the day that turns red in its year |
 | `data-level` on a skill | the number of layers of its tower |
 | an `<img>` | the picture the bricks turn into, or the logo on a big brick |
+| `href` on a photo | the large file that opens after a tap. The small one in its `<img>` is 540 x 720, both are upright, 3 to 4 |
+| the long pictures of drawing and football | 2560 x 570. An upright phone shows a quarter of it, from the middle. `object-position` on the `<img>` moves that part |
 | `formaction` on the form's button | where messages go: a `mailto:` address or the `https` address of a form service |
 
 - After changing a picture or a logo: `node tools/pictures.mjs`
